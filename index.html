@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyOwnHissab</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
+.box{max-width:480px;margin:auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 20px #0002}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+button{background:#1677ff;color:#fff;border:0;font-weight:bold}
+button.gray{background:#eee;color:#222}
+.item{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:12px 0}
+.green{color:green}.red{color:red}.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>MyOwnHissab</h2>
+
+<div id="authBox">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button class="gray" onclick="signup()">New Account Banao</button>
+<p id="msg"></p>
+</div>
+
+<div id="appBox" class="hidden">
+<h3>Balance: Rs <span id="balance">0</span></h3>
+<p class="green">Aamdani: Rs <span id="income">0</span></p>
+<p class="red">Kharcha: Rs <span id="expense">0</span></p>
+<input id="title" placeholder="Naam, maslan: Chai, Salary">
+<input id="amount" type="number" placeholder="Raqam">
+<select id="type">
+<option value="expense">Kharcha</option>
+<option value="income">Aamdani</option>
+</select>
+<button onclick="addItem()">Add Karo</button>
+<div id="list"></div>
+<button class="gray" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAzFYBmMI_9w9dBKcUEsKhsDEvur-q8eDc",
+  authDomain: "myownhissab.firebaseapp.com",
+  projectId: "myownhissab",
+  storageBucket: "myownhissab.firebasestorage.app",
+  messagingSenderId: "268407498107",
+  appId: "1:268407498107:web:9d8f88727cfd05e00c49de",
+  measurementId: "G-V3KJQ3WBXF"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let user = null, unsub = null;
+
+function showMsg(e){ document.getElementById('msg').innerText = e.message || e; }
+function signup(){ auth.createUserWithEmailAndPassword(email.value, password.value).catch(showMsg); }
+function login(){ auth.signInWithEmailAndPassword(email.value, password.value).catch(showMsg); }
+function logout(){ auth.signOut(); }
+
+auth.onAuthStateChanged(u => {
+  user = u;
+  authBox.classList.toggle('hidden', !!u);
+  appBox.classList.toggle('hidden', !u);
+  if(unsub) unsub();
+  if(!u) return;
+  unsub = db.collection('users').doc(u.uid).collection('transactions')
+    .orderBy('createdAt','desc').onSnapshot(snap => {
+      let inc=0, exp=0, html='';
+      snap.forEach(doc => {
+        const d = doc.data();
+        if(d.type==='income') inc += d.amount; else exp += d.amount;
+        html += `<div class="item"><span>${d.title}</span>
+        <b class="${d.type==='income'?'green':'red'}">${d.type==='income'?'+':'-'} Rs ${d.amount}</b>
+        <span onclick="delItem('${doc.id}')" style="cursor:pointer">🗑️</span></div>`;
+      });
+      income.innerText = inc; expense.innerText = exp;
+      balance.innerText = inc - exp; list.innerHTML = html || '<p>Abhi koi hisaab nahi hai.</p>';
+    }, showMsg);
+});
+
+function addItem(){
+  const amt = Number(amount.value);
+  if(!title.value || !amt) return alert('Naam aur raqam likho');
+  db.collection('users').doc(user.uid).collection('transactions').add({
+    title: title.value, amount: amt, type: type.value,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(()=>{ title.value=''; amount.value=''; });
+}
+function delItem(id){
+  if(confirm('Delete kar dun?'))
+    db.collection('users').doc(user.uid).collection('transactions').doc(id).delete();
+}
+</script>
+</body>
+</html>
