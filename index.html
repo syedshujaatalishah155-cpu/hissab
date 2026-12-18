@@ -1,103 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MyOwnHissab</title>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyOwnHissab AI</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
-.box{max-width:480px;margin:auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 20px #0002}
-input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
-button{background:#1677ff;color:#fff;border:0;font-weight:bold}
-button.gray{background:#eee;color:#222}
-.item{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:12px 0}
-.green{color:green}.red{color:red}.hidden{display:none}
-</style>
-</head>
-<body>
-<div class="box">
-<h2>MyOwnHissab</h2>
-
-<div id="authBox">
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<button class="gray" onclick="signup()">New Account Banao</button>
-<p id="msg"></p>
-</div>
+*{box-sizing:border-box}body{font-family:system-ui,Arial;background:#eef2f7;margin:0;color:#172033}
+.wrap{max-width:520px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 30px #1232;margin-bottom:16px}
+.hero{background:linear-gradient(135deg,#1266f1,#7c3aed);color:#fff}
+.hero small{opacity:.85}.hero h1{margin:6px 0;font-size:36px}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.mini{background:#ffffff26;border-radius:14px;padding:12px}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #d7dee9;border-radius:12px;font-size:16px}
+button{background:#1266f1;color:#fff;border:0;font-weight:700}
+.gray{background:#eef2f7;color:#172033}.ai{background:linear-gradient(135deg,#0f172a,#334155);color:#fff}
+.ai input{border:0}.ai button{background:#22c55e}
+.item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf1f6}
+.icon{width:42px;height:42px;border-radius:12px;background:#eef4ff;display:grid;place-items:center;font-size:21px}
+.grow{flex:1}.muted{color:#718096;font-size:13px}.green{color:#16a34a}.red{color:#dc2626}
+.hidden{display:none}h2,h3{margin:4px 0 10px}
+</style></head><body><div class="wrap">
+<div class="card" id="authBox"><h2>💰 MyOwnHissab AI</h2><p class="muted">Apna hisaab, asaan alfaaz me.</p>
+<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button><button class="gray" onclick="signup()">New Account Banao</button><p id="msg"></p></div>
 
 <div id="appBox" class="hidden">
-<h3>Balance: Rs <span id="balance">0</span></h3>
-<p class="green">Aamdani: Rs <span id="income">0</span></p>
-<p class="red">Kharcha: Rs <span id="expense">0</span></p>
+<div class="card hero"><small>Total Balance</small><h1>Rs <span id="balance">0</span></h1>
+<div class="row"><div class="mini">⬆ Aamdani<br><b>Rs <span id="income">0</span></b></div>
+<div class="mini">⬇ Kharcha<br><b>Rs <span id="expense">0</span></b></div></div></div>
+
+<div class="card ai"><h3>🤖 AI Assistant</h3>
+<p>Maslan likho: <b>chai par 100 kharch hue</b><br>ya poochho: <b>kitna kharcha hua</b></p>
+<input id="aiText" placeholder="AI ko batao ya AI se poochho...">
+<button onclick="askAI()">AI ko Bhejo</button><p id="aiReply"></p></div>
+
+<div class="card"><h3>➕ Hisaab Add Karo</h3>
 <input id="title" placeholder="Naam, maslan: Chai, Salary">
 <input id="amount" type="number" placeholder="Raqam">
-<select id="type">
-<option value="expense">Kharcha</option>
-<option value="income">Aamdani</option>
-</select>
-<button onclick="addItem()">Add Karo</button>
-<div id="list"></div>
-<button class="gray" onclick="logout()">Logout</button>
-</div>
-</div>
+<select id="type"><option value="expense">Kharcha</option><option value="income">Aamdani</option></select>
+<button onclick="addItem()">Add Karo</button></div>
+
+<div class="card"><h3>📋 Mera Hisaab</h3><div id="list"></div>
+<button class="gray" onclick="logout()">Logout</button></div>
+</div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAzFYBmMI_9w9dBKcUEsKhsDEvur-q8eDc",
-  authDomain: "myownhissab.firebaseapp.com",
-  projectId: "myownhissab",
-  storageBucket: "myownhissab.firebasestorage.app",
-  messagingSenderId: "268407498107",
-  appId: "1:268407498107:web:9d8f88727cfd05e00c49de",
-  measurementId: "G-V3KJQ3WBXF"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-let user = null, unsub = null;
-
-function showMsg(e){ document.getElementById('msg').innerText = e.message || e; }
-function signup(){ auth.createUserWithEmailAndPassword(email.value, password.value).catch(showMsg); }
-function login(){ auth.signInWithEmailAndPassword(email.value, password.value).catch(showMsg); }
-function logout(){ auth.signOut(); }
-
-auth.onAuthStateChanged(u => {
-  user = u;
-  authBox.classList.toggle('hidden', !!u);
-  appBox.classList.toggle('hidden', !u);
-  if(unsub) unsub();
-  if(!u) return;
-  unsub = db.collection('users').doc(u.uid).collection('transactions')
-    .orderBy('createdAt','desc').onSnapshot(snap => {
-      let inc=0, exp=0, html='';
-      snap.forEach(doc => {
-        const d = doc.data();
-        if(d.type==='income') inc += d.amount; else exp += d.amount;
-        html += `<div class="item"><span>${d.title}</span>
-        <b class="${d.type==='income'?'green':'red'}">${d.type==='income'?'+':'-'} Rs ${d.amount}</b>
-        <span onclick="delItem('${doc.id}')" style="cursor:pointer">🗑️</span></div>`;
-      });
-      income.innerText = inc; expense.innerText = exp;
-      balance.innerText = inc - exp; list.innerHTML = html || '<p>Abhi koi hisaab nahi hai.</p>';
-    }, showMsg);
-});
-
-function addItem(){
-  const amt = Number(amount.value);
-  if(!title.value || !amt) return alert('Naam aur raqam likho');
-  db.collection('users').doc(user.uid).collection('transactions').add({
-    title: title.value, amount: amt, type: type.value,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(()=>{ title.value=''; amount.value=''; });
-}
-function delItem(id){
-  if(confirm('Delete kar dun?'))
-    db.collection('users').doc(user.uid).collection('transactions').doc(id).delete();
-}
-</script>
-</body>
-</html>
+firebase.initializeApp({apiKey:"AIzaSyAzFYBmMI_9w9dBKcUEsKhsDEvur-q8eDc",authDomain:"myownhissab.firebaseapp.com",projectId:"myownhissab",storageBucket:"myownhissab.firebasestorage.app",messagingSenderId:"268407498107",appId:"1:268407498107:web:9d8f88727cfd05e00c49de"});
+const auth=firebase.auth(),db=firebase.firestore();let user=null,unsub=null,tot={inc:0,exp:0},items=[];
+const $=id=>document.getElementById(id);
+function showMsg(e){$('msg').innerText=e.message||e}
+function signup(){auth.createUserWithEmailAndPassword($('email').value,$('password').value).catch(showMsg)}
+function login(){auth.signInWithEmailAndPassword($('email').value,$('password').value).catch(showMsg)}
+function logout(){auth.signOut()}
+function cat(t){t=t.toLowerCase();
+if(/chai|khana|roti|hotel|nashta|doodh|gosht|sabzi/.test(t))return['🍽️','Khana'];
+if(/petrol|bus|rickshaw|taxi|safar|gaari/.test(t))return['🚗','Safar'];
+if(/bijli|gas|bill|mobile|recharge|internet/.test(t))return['💡','Bill'];
+if(/kapre|shoes|shopping|bazaar/.test(t))return['🛍️','Shopping'];
+if(/dawai|doctor|hospital/.test(t))return['💊','Sehat'];
+if(/salary|tankhwah|aamdani/.test(t))return['💼','Aamdani'];
+return['🧾','Aam']}
+function save(title,amount,type){const c=cat(title);
+return db.collection('users').doc(user.uid).collection('transactions').add({title,amount,type,category:c[1],icon:c[0],createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
+function addItem(){const a=Number($('amount').value);if(!$('title').value||!a)return alert('Naam aur raqam likho');
+save($('title').value,a,$('type').value).then(()=>{$('title').value='';$('amount').value=''})}
+function askAI(){const t=$('aiText').value.trim(),low=t.toLowerCase();if(!t)return;
+if(low.includes('kitna kharcha'))return $('aiReply').innerText='🤖 Tumhara total kharcha Rs '+tot.exp+' hai.';
+if(low.includes('kitni aamdani')||low.includes('kitna kamaya'))return $('aiReply').innerText='🤖 Tumhari total aamdani Rs '+tot.inc+' hai.';
+if(low.includes('balance'))return $('aiReply').innerText='🤖 Tumhara balance Rs '+(tot.inc-tot.exp)+' hai.';
+if(low.includes('sab se bara')||low.includes('sabse bara')){const m=items.filter(x=>x.type=='expense').sort((a,b)=>b.amount-a.amount)[0];
+return $('aiReply').innerText=m?'🤖 Sab se bara kharcha '+m.title+' par Rs '+m.amount+' hua.':'🤖 Abhi koi kharcha nahi hai.'}
+const m=low.match(/\d+/);if(!m)return $('aiReply').innerText='🤖 Raqam bhi likho, maslan: chai par 100 kharch hue.';
+const amount=Number(m[0]);
+const type=/salary|tankhwah|mile|milay|aamdani|kamaye/.test(low)?'income':'expense';
+let title=t.replace(/\d+/g,'').replace(/par
